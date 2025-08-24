@@ -1,0 +1,196 @@
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+class GradientButton extends JButton {
+	private Color color1;
+	private Color color2;
+
+	public GradientButton(String text, Color color1, Color color2) {
+		super(text);
+		this.color1 = color1;
+		this.color2 = color2;
+		setContentAreaFilled(false);
+		setFocusPainted(false);
+		setBorderPainted(false);
+		setForeground(Color.WHITE);
+		setFont(new Font("Arial", Font.BOLD, 14));
+	}
+
+	@Override
+	protected void paintComponent(Graphics g) {
+		Graphics2D g2 = (Graphics2D) g.create();
+		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		GradientPaint gp = new GradientPaint(0, 0, color1, 0, getHeight(), color2); // Top to bottom gradient
+		g2.setPaint(gp);
+		g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+		super.paintComponent(g);
+		g2.dispose();
+	}
+}
+
+public class RegisterUser implements ActionListener {
+
+	private JPanel jpInfo, cardPanel;
+	private JLabel lbNo, lbName, lbPass, lbTitle;
+	private JTextField txtNo, txtName, txtPass;
+	private JButton btnRegister, btnCancel;
+
+	static JFrame frame = new JFrame();
+
+	RegisterUser() {
+		frame.setTitle("Registration System");
+		frame.setSize(800, 500);
+		frame.setResizable(false);
+		frame.setLocationRelativeTo(null);
+		frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+		jpInfo = new JPanel() {
+			ImageIcon bg = new ImageIcon("C:\\Users\\Dell\\Desktop\\Java FX Class\\Internship_Project\\bg.png");
+			Image img = bg.getImage();
+
+			protected void paintComponent(Graphics g) {
+				super.paintComponent(g);
+				g.drawImage(img, 0, 0, getWidth(), getHeight(), this);
+			}
+		};
+		jpInfo.setLayout(null);
+
+		cardPanel = new JPanel() {
+			protected void paintComponent(Graphics g) {
+				super.paintComponent(g);
+				Graphics2D g2d = (Graphics2D) g.create();
+				g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.6f));
+				g2d.setColor(Color.BLACK);
+				g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 30, 30);
+				g2d.dispose();
+			}
+		};
+		cardPanel.setLayout(null);
+		cardPanel.setBounds(200, 80, 400, 300);
+		cardPanel.setOpaque(false);
+
+		lbTitle = new JLabel("Create Your Account");
+		lbTitle.setFont(new Font("Arial", Font.BOLD, 22));
+		lbTitle.setForeground(Color.WHITE);
+		lbTitle.setBounds(85, 20, 300, 30);
+		cardPanel.add(lbTitle);
+
+		lbNo = new JLabel("User_No:");
+		lbNo.setForeground(Color.white);
+		lbNo.setBounds(265, 140, 90, 25);
+		cardPanel.add(lbNo);
+
+		lbName = new JLabel("User Name:");
+		lbName.setForeground(Color.white);
+		lbName.setBounds(265, 180, 90, 25);
+		cardPanel.add(lbName);
+
+		lbPass = new JLabel("Password:");
+		lbPass.setForeground(Color.white);
+		lbPass.setBounds(265, 220, 90, 25);
+		cardPanel.add(lbPass);
+
+		txtNo = new JTextField();
+		txtNo.setHorizontalAlignment(JTextField.LEFT);
+		txtNo.setBounds(355, 140, 205, 25);
+		cardPanel.add(txtNo);
+
+		txtName = new JTextField();
+		txtName.setHorizontalAlignment(JTextField.LEFT);
+		txtName.setBounds(355, 180, 205, 25);
+		cardPanel.add(txtName);
+
+		txtPass = new JPasswordField();
+		txtPass.setHorizontalAlignment(JTextField.LEFT);
+		txtPass.setBounds(355, 220, 205, 25);
+		cardPanel.add(txtPass);
+
+		btnRegister = new GradientButton("Register", new Color(0, 76, 153), new Color(0, 102, 204)); // Dark Blue Gradient
+		btnRegister.setBounds(275, 280, 135, 35);
+		btnRegister.addActionListener(this);
+		cardPanel.add(btnRegister);
+
+		btnCancel = new GradientButton("Cancel", new Color(255, 85, 85), new Color(179, 0, 0)); // red gradient
+		btnCancel.setBounds(415, 280, 135, 35);
+		btnCancel.addActionListener(this);
+		cardPanel.add(btnCancel);
+
+		txtNo.addKeyListener(new KeyAdapter() {
+			public void keyTyped(KeyEvent ke) {
+				char c = ke.getKeyChar();
+				if (!Character.isDigit(c) && c != KeyEvent.VK_BACK_SPACE) {
+					frame.getToolkit().beep();
+					ke.consume();
+				}
+			}
+		});
+
+		txtName.addKeyListener(new KeyAdapter() {
+			public void keyTyped(KeyEvent ke) {
+				char c = ke.getKeyChar();
+				if (Character.isDigit(c)) {
+					frame.getToolkit().beep();
+					ke.consume();
+				}
+			}
+		});
+
+		jpInfo.add(lbNo);
+		jpInfo.add(txtNo);
+		jpInfo.add(lbName);
+		jpInfo.add(txtName);
+		jpInfo.add(lbPass);
+		jpInfo.add(txtPass);
+		jpInfo.add(btnRegister);
+		jpInfo.add(btnCancel);
+		jpInfo.add(cardPanel);
+
+		frame.setContentPane(jpInfo);
+		frame.setVisible(true);
+	}
+
+	public void actionPerformed(ActionEvent ae) {
+		Object obj = ae.getSource();
+
+		if (obj == btnRegister) {
+			if (txtNo.getText().equals("")) {
+				JOptionPane.showMessageDialog(frame, "Please! Provide User number.",
+						"Registration System - EmptyField", JOptionPane.PLAIN_MESSAGE);
+				txtNo.requestFocus();
+			} else if (txtName.getText().equals("")) {
+				JOptionPane.showMessageDialog(frame, "Please! Provide User Name.",
+						"Registration System - EmptyField", JOptionPane.PLAIN_MESSAGE);
+				txtName.requestFocus();
+			} else if (txtPass.getText().equals("")) {
+				JOptionPane.showMessageDialog(frame, "Please! Provide Password.",
+						"Registration System - EmptyField", JOptionPane.PLAIN_MESSAGE);
+				txtPass.requestFocus();
+			} else {
+				String id = txtNo.getText().trim();
+				String name = txtName.getText().trim();
+				String pass = txtPass.getText().trim();
+
+				JOptionPane.showMessageDialog(frame, "Registration Input Accepted !!", "Registration System",
+						JOptionPane.PLAIN_MESSAGE);
+				txtClear();
+			}
+		}
+		if (obj == btnCancel) {
+			frame.setVisible(false);
+			frame.dispose();
+			System.exit(0);
+		}
+	}
+
+	void txtClear() {
+		txtNo.setText("");
+		txtName.setText("");
+		txtPass.setText("");
+		txtNo.requestFocus();
+	}
+
+	public static void main(String args[]) {
+		new RegisterUser();
+	}
+}
